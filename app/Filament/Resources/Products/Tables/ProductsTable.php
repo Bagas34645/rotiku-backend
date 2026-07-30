@@ -13,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
@@ -31,6 +32,11 @@ class ProductsTable
                 TextColumn::make('name')
                     ->label('Nama')
                     ->searchable()
+                    ->sortable(),
+                TextColumn::make('category.name')
+                    ->label('Kategori')
+                    ->badge()
+                    ->placeholder('-')
                     ->sortable(),
                 TextColumn::make('price')
                     ->label('Harga')
@@ -65,6 +71,9 @@ class ProductsTable
                     ->label('Status Aktif')
                     ->trueLabel('Aktif')
                     ->falseLabel('Nonaktif'),
+                SelectFilter::make('category')
+                    ->label('Kategori')
+                    ->relationship('category', 'name'),
                 Filter::make('low_stock')
                     ->label('Stok Menipis (< 5)')
                     ->query(fn ($query) => $query->where('stock', '<', 5)),

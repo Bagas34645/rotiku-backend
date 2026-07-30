@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -23,6 +24,8 @@ class ProductFactory extends Factory
                 'Kue Bolu', 'Donat Gula', 'Croissant', 'Roti Sobek',
             ]).' '.fake()->word(),
             'description' => fake()->sentence(),
+            'category_id' => fn () => Category::query()->inRandomOrder()->value('id')
+                ?? Category::factory()->create()->id,
             'price' => fake()->numberBetween(5, 100) * 1000,
             'stock' => fake()->numberBetween(0, 100),
             'image' => null,

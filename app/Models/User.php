@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -50,5 +51,38 @@ class User extends Authenticatable implements FilamentUser
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Thread chat milik pelanggan ini (dilihat dari sisi pelanggan sebagai
+     * pemilik thread — `customer_id`, bukan siapa yang menulis pesannya).
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function chatMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'customer_id');
+    }
+
+    /**
+     * Pesan paling baru di thread chat pelanggan ini — dipakai untuk pratinjau
+     * "pesan terakhir" di daftar percakapan admin tanpa perlu N+1 query.
+     *
+     * @return HasOne<Message, $this>
+     */
+    public function latestChatMessage(): HasOne
+    {
+        return $this->hasOne(Message::class, 'customer_id')->latestOfMany();
+    }
+
+    /**
+     * Otorisasi channel realtime `chat.{customerId}` (routes/channels.php)
+     * — dipisah jadi method sendiri supaya bisa di-unit-test langsung tanpa
+     * lewat broadcaster HTTP auth endpoint (driver "null" yang dipakai di
+     * environment testing tidak benar-benar menjalankan closure otorisasi).
+     */
+    public function canAccessCustomerChat(int $customerId): bool
+    {
+        return $this->role === UserRole::Admin || $this->id === $customerId;
     }
 }

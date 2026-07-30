@@ -16,6 +16,7 @@ class ProductController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $products = Product::query()
+            ->with('category')
             ->where('is_active', true)
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('name', 'like', '%'.$request->string('search').'%');
@@ -32,6 +33,7 @@ class ProductController extends Controller
     public function show(string $id): ProductResource
     {
         $product = Product::query()
+            ->with('category')
             ->where('is_active', true)
             ->find($id);
 
