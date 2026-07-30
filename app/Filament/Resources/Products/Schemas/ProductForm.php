@@ -51,7 +51,7 @@ class ProductForm
                 FileUpload::make('image')
                     ->label('Foto Produk')
                     ->image()
-                    ->disk('public')
+                    ->disk('admin_uploads')
                     ->directory('products')
                     ->imagePreviewHeight('150')
                     ->visibility('public'),

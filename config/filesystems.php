@@ -47,6 +47,21 @@ return [
             'report' => false,
         ],
 
+        // Same root as 'public', but without an absolute 'url' override, so
+        // Storage::url() returns a host-relative path (e.g. "/storage/...").
+        // Used by the Filament admin FileUpload field so its preview thumbnail
+        // always loads same-origin, regardless of which host (LAN IP,
+        // 127.0.0.1, localhost) the admin browser used to reach /admin.
+        // The API's `image_url` field must stay on the 'public' disk (absolute
+        // URL, required by the mobile app) — do not use this disk there.
+        'admin_uploads' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public'),
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
