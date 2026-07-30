@@ -1,58 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Rotiku — Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend Laravel untuk aplikasi penjualan roti/kue online, dikembangkan sebagai
+Tugas Praktik Demonstrasi (TPD) Skema Sertifikasi Junior Mobile Programmer BNSP
+(SKM/0317/00010/2/2019/19). Lihat `docs/Product_Requirements_Document.md` untuk
+requirement lengkap.
 
-## About Laravel
+Backend ini punya dua sisi:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. **REST API** — dikonsumsi oleh aplikasi mobile Flutter (`rotiku-mobile`),
+   khusus untuk pelanggan (auth via Laravel Sanctum, token-based).
+2. **Dashboard Admin** — dibangun dengan Laravel Filament di `/admin`, dipakai
+   admin toko untuk kelola produk dan memantau pesanan beserta lokasi
+   pengiriman pelanggan (auth via session, guard terpisah dari Sanctum).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Laravel 13 (PHP 8.3+)
+- MariaDB / MySQL
+- Laravel Sanctum (auth API mobile)
+- Laravel Filament 4 (dashboard admin)
 
-## Learning Laravel
+## Requirement
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP >= 8.3 dengan ekstensi `pdo_mysql`
+- Composer 2.x
+- MariaDB atau MySQL yang sudah berjalan
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalasi
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Clone repository dan masuk ke folder project:
 
-## Agentic Development
+   ```bash
+   git clone git@github.com:Bagas34645/rotiku-backend.git
+   cd rotiku-backend
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+2. Install dependency PHP:
+
+   ```bash
+   composer install
+   ```
+
+3. Salin file environment dan generate application key:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. Buat database, lalu sesuaikan kredensial di `.env` (contoh untuk MariaDB
+   lokal — ganti `DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD` sesuai environment
+   kamu):
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=rotiku
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE rotiku CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   ```
+
+5. Jalankan migration sekaligus seeder (membuat 1 admin, 10 pelanggan dummy,
+   dan 15 produk roti/kue dummy):
+
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+
+6. Buat symlink storage agar foto produk bisa diakses lewat URL publik:
+
+   ```bash
+   php artisan storage:link
+   ```
+
+7. Jalankan development server:
+
+   ```bash
+   php artisan serve
+   ```
+
+   API tersedia di `http://127.0.0.1:8000/api`, dashboard admin di
+   `http://127.0.0.1:8000/admin`.
+
+## Akun Default (hasil seeder)
+
+Semua akun hasil seeder menggunakan password **`password`**.
+
+| Role      | Email                  | Keterangan                          |
+|-----------|------------------------|--------------------------------------|
+| admin     | admin@toko.com         | Login lewat `/admin`, bukan `/api/login` |
+| pelanggan | budi@pelanggan.com     | Login lewat `/api/login`             |
+| pelanggan | siti@pelanggan.com     | Login lewat `/api/login`             |
+| pelanggan | (8 akun random lainnya, lihat `database/seeders/UserSeeder.php`) | |
+
+## Endpoint API
+
+Semua endpoint `/api/*` berbasis JSON. Endpoint di bawah `auth:sanctum`
+membutuhkan header `Authorization: Bearer {token}` (didapat dari response
+`register`/`login`).
+
+| Method | Endpoint              | Middleware     | Keterangan                        |
+|--------|------------------------|---------------|-------------------------------------|
+| POST   | `/api/register`        | `throttle:5,1` | Registrasi pelanggan baru           |
+| POST   | `/api/login`           | `throttle:5,1` | Login pelanggan (bukan admin)       |
+| POST   | `/api/logout`          | `auth:sanctum` | Revoke token yang sedang dipakai    |
+| GET    | `/api/profil`          | `auth:sanctum` | Lihat profil sendiri                |
+| PUT    | `/api/profil`          | `auth:sanctum` | Update profil sendiri               |
+| GET    | `/api/produk`          | `auth:sanctum` | Katalog produk aktif (search, pagination) |
+| GET    | `/api/produk/{id}`     | `auth:sanctum` | Detail 1 produk aktif               |
+| POST   | `/api/pesanan`         | `auth:sanctum` | Buat pesanan baru                   |
+| GET    | `/api/pesanan/riwayat` | `auth:sanctum` | Riwayat pesanan milik user sendiri  |
+
+## Dashboard Admin
+
+- URL: `/admin`
+- Hanya user dengan `role = admin` yang bisa login dan mengakses panel
+  (`User::canAccessPanel()`); pelanggan akan ditolak.
+- **Produk**: CRUD lengkap, soft delete (produk yang pernah dipesan tidak bisa
+  dihapus permanen), filter status aktif & stok menipis.
+- **Pesanan**: read-only + aksi ubah status (transisi tervalidasi: diproses →
+  dikirim/dibatalkan, dikirim → selesai/dibatalkan; tidak bisa dihapus),
+  dilengkapi detail lokasi pengiriman (link Google Maps + embedded map).
+- Widget ringkasan di dashboard: pesanan hari ini, pesanan perlu diproses, dan
+  pendapatan bulan ini.
+
+## Testing
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Test suite (Pest/PHPUnit) mencakup Filament resource (produk & pesanan) dan
+keamanan API (format error, rate limiting, IDOR, CORS, hashing).
 
-## Contributing
+## Struktur Dokumentasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `docs/Product_Requirements_Document.md` — PRD lengkap.
+- `docs/Backend.md` — kumpulan prompt AI per section yang dipakai membangun
+  backend ini.
+- `.claude/commands/` — custom command Claude Code untuk tiap section
+  (`/01-setup-migration-model` s.d. `/08-validation-security`).
