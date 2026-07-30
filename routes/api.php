@@ -13,15 +13,19 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+// Katalog boleh dilihat tanpa login (mode tamu) — mobile app menampilkan
+// produk ke siapa saja, login baru diwajibkan saat checkout/chat/riwayat/
+// profil. ProductController tidak bergantung pada user yang login sama
+// sekali (tidak ada personalisasi), jadi aman dibuka publik.
+Route::get('/produk', [ProductController::class, 'index']);
+Route::get('/produk/{id}', [ProductController::class, 'show']);
+
 // Protected routes (require Sanctum token)
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::get('/profil', [AuthController::class, 'profile']);
     Route::put('/profil', [AuthController::class, 'updateProfile']);
-
-    Route::get('/produk', [ProductController::class, 'index']);
-    Route::get('/produk/{id}', [ProductController::class, 'show']);
 
     Route::post('/pesanan', [OrderController::class, 'store']);
     Route::get('/pesanan/riwayat', [OrderController::class, 'riwayat']);

@@ -111,8 +111,8 @@ membutuhkan header `Authorization: Bearer {token}` (didapat dari response
 | POST   | `/api/logout`          | `auth:sanctum` | Revoke token yang sedang dipakai    |
 | GET    | `/api/profil`          | `auth:sanctum` | Lihat profil sendiri                |
 | PUT    | `/api/profil`          | `auth:sanctum` | Update profil sendiri               |
-| GET    | `/api/produk`          | `auth:sanctum` | Katalog produk aktif (search, pagination) |
-| GET    | `/api/produk/{id}`     | `auth:sanctum` | Detail 1 produk aktif               |
+| GET    | `/api/produk`          | publik         | Katalog produk aktif (search, pagination) — bisa diakses tanpa login (mode tamu) |
+| GET    | `/api/produk/{id}`     | publik         | Detail 1 produk aktif — bisa diakses tanpa login (mode tamu) |
 | POST   | `/api/pesanan`         | `auth:sanctum` | Buat pesanan baru                   |
 | GET    | `/api/pesanan/riwayat` | `auth:sanctum` | Riwayat pesanan milik user sendiri  |
 
